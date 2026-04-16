@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Drive Pool 2.0</title>
+  <style>
+    :root {
+      --bg: #07070f;
+      --sur: #0d0d1a;
+      --card: #111120;
+      --bord: #1e1e35;
+      --muted: #2e2e50;
+      --text: #e2e8f0;
+      --sub: #64748b;
+      --acc: #7c3aed;
+      --acc2: #a78bfa;
+      --grn: #10b981;
+      --red: #ef4444;
+      --amb: #f59e0b;
+      --mono: 'Courier New', monospace;
+      --sans: system-ui, -apple-system, sans-serif;
+      --r: 8px
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow: hidden
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--muted);
+      border-radius: 4px
+    }
+
+    input,
+    textarea,
+    select {
+      background: var(--sur);
+      border: 1px solid var(--bord);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: var(--r);
+      padding: 7px 10px;
+      outline: none;
+      width: 100%;
+      transition: border .15s
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--acc)
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--r);
+      padding: 7px 14px;
+      transition: all .15s
+    }
+
+    .btn {
+      background: var(--acc);
+      color: #fff
+    }
+
+    .btn:hover {
+      background: var(--acc2)
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 11px
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--bord);
+      color: var(--sub)
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--acc);
+      color: var(--acc2)
+    }
+
+    .btn-danger {
+      background: #ef444415;
+      border: 1px solid #ef444430;
+      color: var(--red)
+    }
+
+    .btn-danger:hover {
+      background: #ef444425
+    }
+
+    .btn-warn {
+      background: #f59e0b15;
+      border: 1px solid #f59e0b30;
+      color: var(--amb)
+    }
+
+    #shell {
+      display: flex;
+      height: 100vh
+    }
+
+    #sb {
+      width: 208px;
+      flex-shrink: 0;
+      background: var(--sur);
+      border-right: 1px solid var(--bord);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto
+    }
+
+    #main {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0
+    }
+
+    #topbar {
+      height: 48px;
+      background: var(--sur);
+      border-bottom: 1px solid var(--bord);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 8px;
+      flex-shrink: 0
+    }
+
+    #content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px
+    }
+
+    .logo {
+      padding: 16px;
+      border-bottom: 1px solid var(--bord)
+    }
+
+    .logo-t {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--acc2);
+      letter-spacing: -.3px
+    }
+
+    .logo-v {
+      font-size: 10px;
+      color: var(--sub);
+      margin-top: 2px;
+      font-family: var(--mono)
+    }
+
+    .nav-sec {
+      padding: 12px 12px 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--r);
+      cursor: pointer;
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all .12s;
+      border: 1px solid transparent;
+      width: 100%;
+      text-align: left;
+      background: none
+    }
+
+    .nav-item:hover {
+      background: var(--card);
+      color: var(--text)
+    }
+
+    .nav-item.on {
+      background: #7c3aed20;
+      color: var(--acc2);
+      border-color: #7c3aed30
+    }
+
+    .sb-foot {
+      padding: 12px;
+      border-top: 1px solid var(--bord);
+      margin-top: auto
+    }
+
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--grn);
+      box-shadow: 0 0 4px var(--grn);
+      margin-right: 6px;
+      vertical-align: middle
+    }
+
+    .dot.w {
+      background: var(--amb);
+      box-shadow: 0 0 4px var(--amb)
+    }
+
+    .dot.e {
+      background: var(--red);
+      box-shadow: 0 0 4px var(--red)
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bord);
+      border-radius: 12px;
+      padding: 18px
+    }
+
+    .ph {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      letter-spacing: -.4px
+    }
+
+    .ps {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 20px
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px
+    }
+
+    @media(max-width:960px) {
+
+      .g2,
+      .g3 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px
+    }
+
+    th {
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--sub);
+      border-bottom: 1px solid var(--bord);
+      white-space: nowrap
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #ffffff08;
+      vertical-align: middle
+    }
+
+    tr:hover td {
+      background: #ffffff03
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600
+    }
+
+    .ba {
+      background: #10b98120;
+      color: var(--grn)
+    }
+
+    .bi {
+      background: #2e2e50;
+      color: var(--sub)
+    }
+
+    .be {
+      background: #ef444420;
+      color: var(--red)
+    }
+
+    .bw {
+      background: #f59e0b20;
+      color: var(--amb)
+    }
+
+    .bf {
+      background: #7c3aed20;
+      color: var(--acc2)
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 11px
+    }
+
+    .sec {
+      display: none
+    }
+
+    .sec.on {
+      display: block
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--sub)
+    }
+
+    .fg {
+      margin-bottom: 12px
+    }
+
+    .fl {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--sub);
+      margin-bottom: 4px;
+      display: block
+    }
+
+    .mb {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #00000099;
+      z-index: 200;
+      align-items: center;
+      justify-content: center
+    }
+
+    .mb.on {
+      display: flex
+    }
+
+    .mo {
+      background: var(--card);
+      border: 1px solid var(--bord);
+      border-radius: 14px;
+      padding: 22px;
+      width: 500px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto
+    }
+
+    .moh {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px
+    }
+
+    .moa {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px
+    }
+
+    .key-box {
+      background: var(--bg);
+      border: 1px solid #7c3aed40;
+      border-radius: var(--r);
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--acc2);
+      word-break: break-all;
+      margin-top: 8px;
+      user-select: all
+    }
+
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--grn);
+      color: #000;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      font-size: 12px;
+      z-index: 999;
+      animation: fi .2s
+    }
+
+    #toast.e {
+      background: var(--red);
+      color: #fff
+    }
+
+    #toast.w {
+      background: var(--amb);
+      color: #000
+    }
+
+    @keyframes fi {
+      from {
+        transform: translateY(6px);
+        opacity: 0
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1
+      }
+    }
+
+    #lock {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    #lock.gone {
+      display: none
+    }
+
+    .lbox {
+      width: 320px;
+      text-align: center
+    }
+
+    .l-icon {
+      font-size: 40px;
+      margin-bottom: 14px
+    }
+
+    .l-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -.5px
+    }
+
+    .l-sub {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 22px
+    }
+
+    #l-err {
+      color: var(--red);
+      font-size: 11px;
+      margin-top: 8px;
+      min-height: 16px
+    }
+
+    @keyframes shk {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      30%,
+      70% {
+        transform: translateX(-6px)
+      }
+
+      50% {
+        transform: translateX(6px)
+      }
+    }
+
+    .shk {
+      animation: shk .35s
+    }
+
+    .panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(840px, 100vw);
+      background: var(--sur);
+      border-left: 1px solid var(--bord);
+      z-index: 300;
+      transform: translateX(100%);
+      transition: transform .25s cubic-bezier(.4, 0, .2, 1);
+      display: flex;
+      flex-direction: column
+    }
+
+    .panel.on {
+      transform: translateX(0)
+    }
+
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: transparent;
+      z-index: 299;
+      pointer-events: none;
+      transition: background .25s
+    }
+
+    .ov.on {
+      background: #00000088;
+      pointer-events: all
+    }
+
+    .scard {
+      background: var(--sur);
+      border: 1px solid var(--bord);
+      border-radius: var(--r);
+      padding: 14px
+    }
+
+    .sv {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: var(--mono);
+      line-height: 1
+    }
+
+    .sl {
+      font-size: 10px;
+      color: var(--sub);
+      margin-top: 3px
+    }
+
+    .code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--bord);
+      border-radius: var(--r);
+      padding: 10px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--acc2);
+      max-height: 280px;
+      overflow: auto
+    }
+
+    .sf-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 58px 80px 28px;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 5px
+    }
+
+    .e2ee-pill {
+      background: #10b98115;
+      border: 1px solid #10b98130;
+      color: var(--grn);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 10px;
+      font-weight: 700
+    }
+
+    .qr {
+      overflow: auto;
+      max-height: 52vh;
+      border: 1px solid var(--bord);
+      border-radius: var(--r);
+      margin-top: 10px
+    }
+
+    .tab-ov {
+      overflow-x: auto;
+      border: 1px solid var(--bord);
+      border-radius: var(--r);
+      margin-top: 10px
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="lock">
+    <div class="lbox">
+      <div class="l-icon">&#9633;</div>
+      <div class="l-title">Drive Pool 2.0</div>
+      <div class="l-sub">Enter dashboard password</div>
+      <input type="password" id="l-pw" placeholder="Password" autocomplete="current-password">
+      <button class="btn" style="width:100%;height:42px;font-size:14px;margin-top:10px" id="l-btn">Unlock</button>
+      <div id="l-err"></div>
+    </div>
+  </div>
+
+  <div id="shell">
+    <nav id="sb">
+      <div class="logo">
+        <div class="logo-t">&#9633; Drive Pool</div>
+        <div class="logo-v">v2.0 &mdash; Variable Schema</div>
+      </div>
+      <div class="nav-sec">Projects</div>
+      <button class="nav-item on" data-sec="apps">&#9635; Applications</button>
+      <div class="nav-sec">Storage</div>
+      <button class="nav-item" data-sec="collections">&#8853; Collections</button>
+      <button class="nav-item" data-sec="files">&#128196; File Storage</button>
+      <button class="nav-item" data-sec="kv">&#128193; KV Store</button>
+      <div class="nav-sec">Developer</div>
+      <button class="nav-item" data-sec="query">&#9658; Query Engine</button>
+      <button class="nav-item" data-sec="terminal">&#9654; SQL Terminal</button>
+      <div class="nav-sec">System</div>
+      <button class="nav-item" data-sec="bots">&#129302; Bot Pool</button>
+      <button class="nav-item" data-sec="channels">&#10145; Channels</button>
+      <button class="nav-item" data-sec="keys">&#128273; API Keys</button>
+      <button class="nav-item" data-sec="trash">&#128465; Trash Bin</button>
+      <button class="nav-item" data-sec="audit">&#128221; Audit Logs</button>
+      <div class="sb-foot">
+        <span class="dot" id="s-dot"></span><span id="s-txt"
+          style="font-size:11px;color:var(--sub)">Connecting&hellip;</span>
+      </div>
+    </nav>
+
+    <div id="main">
+      <div id="topbar">
+        <div style="flex:1;color:var(--sub);font-size:12px" id="bc">Applications</div>
+        <span class="e2ee-pill" id="e2ee-pill" style="display:none">&#128274; E2EE</span>
+        <button class="btn-ghost btn-sm" id="btn-e2ee">E2EE</button>
+        <button class="btn-ghost btn-sm" id="btn-recovery-open">Recovery</button>
+        <button class="btn btn-sm" id="btn-add-bot">+ Bot</button>
+        <button class="btn btn-sm" id="btn-add-chan">+ Channel</button>
+      </div>
+      <div id="content">
+        <style>
+          .tab-row {
+            display: flex;
+            gap: 20px;
+            border-bottom: 2px solid var(--bg-l);
+            margin-bottom: 20px;
+          }
+
+          .tab {
+            padding: 10px 4px;
+            color: var(--sub);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: 0.2s;
+          }
+
+          .tab.on {
+            color: var(--acc2);
+            border-bottom-color: var(--acc2);
+          }
+        </style>
+
+        <div id="s-apps" class="sec on">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px">
+            <div>
+              <div class="ph">Applications</div>
+              <div class="ps">Each app has its own collections, files, KV store, and API keys</div>
+            </div>
+            <button class="btn" id="btn-new-app">+ New App</button>
+          </div>
+          <div class="g2" id="app-list">
+            <div class="card empty">Loading&hellip;</div>
+          </div>
+        </div>
+
+        <div id="s-collections" class="sec">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px">
+            <div>
+              <div class="ph">Collections</div>
+              <div class="ps">Developer-defined schemas &mdash; fields, types, constraints, and relationships</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <select id="coll-app" style="width:190px">
+                <option value="">Select App&hellip;</option>
+              </select>
+              <button class="btn" id="btn-new-coll">+ New Collection</button>
+            </div>
+          </div>
+          <div id="coll-list">
+            <div class="card empty">Select an application to view collections</div>
+          </div>
+        </div>
+
+        <div id="s-files" class="sec">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px">
+            <div>
+              <div class="ph">File Storage</div>
+              <div class="ps">Integrated cloud storage with Cas deduplication & E2EE</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="file-app" style="width:140px">
+                <option value="">All apps</option>
+              </select>
+              <div class="tab-row" style="margin:0;border:0">
+                <div class="tab on" id="tab-files-all">Documents</div>
+                <div class="tab" id="tab-files-img">Images</div>
+              </div>
+              <input id="file-search" placeholder="Search&hellip;" style="flex:1">
+              <select id="file-ext" style="width:90px">
+                <option value="">Ext&hellip;</option>
+              </select>
+              <button class="btn-ghost btn-sm" id="btn-files-export-csv" title="CSV">&#11015;</button>
+              <button class="btn btn-sm" id="btn-file-upload">+ Upload</button>
+            </div>
+          </div>
+
+          <div class="card" id="analytics-section"
+            style="margin-bottom:16px;display:none;background:linear-gradient(135deg, var(--bg-d), var(--sur));border:1px solid var(--bord);padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+              <div style="font-size:12px;font-weight:800;letter-spacing:0.5px;color:var(--acc2)">STORAGE INSIGHTS</div>
+              <div id="analytics-total" style="font-size:11px;color:var(--sub);font-family:var(--mono)"></div>
+            </div>
+            <div style="display:flex;gap:44px;align-items:center">
+              <div style="position:relative;width:100px;height:100px;flex-shrink:0">
+                <div id="storage-pie"
+                  style="width:100%;height:100%;border-radius:50%;background:conic-gradient(#555 0%);transition: backgrounds 0.3s">
+                </div>
+                <div
+                  style="position:absolute;inset:15px;background:var(--sur);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;color:var(--muted);font-weight:700;box-shadow:inset 0 0 5px rgba(0,0,0,0.5)">
+                  <span>BY TYPE</span>
+                </div>
+              </div>
+              <div id="storage-stats-list"
+                style="flex:1;display:grid;grid-template-columns:repeat(auto-fill, minmax(120px, 1fr));gap:10px"></div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:0">
+            <table>
+              <thead id="file-thead">
+                <tr>
+                  <th>Name</th>
+                  <th>Size</th>
+                  <th>Extension</th>
+                  <th>Chunks</th>
+                  <th>Created</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="file-tbody">
+                <tr>
+                  <td colspan="6" class="empty">Loading&hellip;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--bord);align-items:center">
+            <button class="btn-ghost btn-sm" id="fp-prev">&larr; Prev</button>
+            <span style="flex:1;text-align:center;font-size:11px;color:var(--sub)" id="fp-info"></span>
+            <button class="btn-ghost btn-sm" id="fp-next">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div id="s-kv" class="sec">
+          <div class="ph">KV Store</div>
+          <div class="ps">Namespaced key-value pairs with optional TTL</div>
+          <div class="g2">
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;margin-bottom:10px">Set Value</div>
+              <div class="fg"><label class="fl">App</label><select id="kv-app"></select></div>
+              <div class="fg"><label class="fl">Namespace</label><input id="kv-ns" value="default"></div>
+              <div class="fg"><label class="fl">Key</label><input id="kv-key" placeholder="config_key"></div>
+              <div class="fg"><label class="fl">Value (JSON or string)</label><textarea id="kv-val" rows="3"
+                  placeholder='{"theme":"dark"}'></textarea></div>
+              <div class="fg"><label class="fl">TTL seconds (optional)</label><input id="kv-ttl" type="number"
+                  placeholder="3600"></div>
+              <button class="btn" style="width:100%" id="btn-kv-set">Set Key</button>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;margin-bottom:10px">Namespaces</div>
+              <div id="kv-ns-list">
+                <div style="color:var(--sub);font-size:11px">Select an app above</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="s-query" class="sec">
+          <div class="ph">Query Engine</div>
+          <div class="ps">Cross-collection queries with export to JSON, CSV, and JSONL</div>
+          <div class="card" style="margin-bottom:14px">
+            <div style="display:grid;grid-template-columns:190px 190px 1fr;gap:10px;margin-bottom:10px">
+              <div><label class="fl">Application</label><select id="qe-app"></select></div>
+              <div><label class="fl">Collection (optional)</label><select id="qe-coll">
+                  <option value="">All / raw SQL</option>
+                </select></div>
+              <div><label class="fl">Filter JSON</label><input id="qe-filter" placeholder='{"status":"active"}'
+                  style="font-family:var(--mono)"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:120px 80px 80px 1fr;gap:10px;margin-bottom:10px">
+              <div><label class="fl">Sort by</label>
+                <select id="qe-sort">
+                  <option value="created_at">created_at</option>
+                  <option value="updated_at">updated_at</option>
+                  <option value="size_bytes">size_bytes</option>
+                </select>
+              </div>
+              <div><label class="fl">Dir</label><select id="qe-dir">
+                  <option value="DESC">DESC</option>
+                  <option value="ASC">ASC</option>
+                </select></div>
+              <div><label class="fl">Limit</label><input id="qe-limit" type="number" value="50" min="1" max="500"></div>
+              <div><label class="fl">Raw SQL (overrides above)</label><input id="qe-sql"
+                  placeholder="SELECT * FROM file_index LIMIT 10" style="font-family:var(--mono)"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" id="btn-qe-run">&#9658; Run</button>
+              <button class="btn-ghost btn-sm" id="btn-qe-json">&#8595; JSON</button>
+              <button class="btn-ghost btn-sm" id="btn-qe-csv">&#8595; CSV</button>
+              <button class="btn-ghost btn-sm" id="btn-qe-jsonl">&#8595; JSONL</button>
+            </div>
+          </div>
+          <div id="qe-result"></div>
+        </div>
+
+        <div id="s-terminal" class="sec">
+          <div class="ph">SQL Terminal</div>
+          <div class="ps">Direct D1 access &mdash; SELECT, INSERT, UPDATE, DELETE, PRAGMA</div>
+          <div class="card" style="padding:0">
+            <textarea id="sql-in" rows="5" placeholder="SELECT * FROM collections LIMIT 10;"
+              style="width:100%;background:transparent;border:none;padding:14px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;resize:vertical"></textarea>
+            <div
+              style="padding:8px 14px;border-top:1px solid var(--bord);display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:10px;color:var(--muted)">Ctrl+Enter to run &middot; &uarr;&darr; history</span>
+              <div style="display:flex;gap:6px">
+                <button class="btn-ghost btn-sm" id="btn-sql-csv">&#8595; CSV</button>
+                <button class="btn-ghost btn-sm" id="btn-sql-json">&#8595; JSON</button>
+                <button class="btn btn-sm" id="btn-sql-run">&#9658; Run</button>
+              </div>
+            </div>
+          </div>
+          <div id="sql-out" style="margin-top:12px"></div>
+        </div>
+
+        <div id="s-bots" class="sec">
+          <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+            <div>
+              <div class="ph">Bot Pool</div>
+              <div class="ps">Round-robin with automatic 429 quarantine</div>
+            </div>
+            <button class="btn" id="btn-new-bot">+ Add Bot</button>
+          </div>
+          <div class="card" style="padding:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Status</th>
+                  <th>Cooldown</th>
+                  <th>Last Used</th>
+                  <th>Created</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="bot-tbody">
+                <tr>
+                  <td colspan="6" class="empty">Loading&hellip;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="s-channels" class="sec">
+          <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+            <div>
+              <div class="ph">Channel Routing</div>
+              <div class="ps">Map type strings to Telegram channel IDs</div>
+            </div>
+            <button class="btn" id="btn-new-chan">+ Add Route</button>
+          </div>
+          <div class="g2">
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;margin-bottom:10px">System Channels</div>
+              <div id="chan-list">Loading&hellip;</div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;margin-bottom:8px">Built-in Types</div>
+              <div style="font-size:11px;color:var(--sub);line-height:2.2">
+                <code style="color:var(--acc2)">image</code> &rarr; Photos, graphics<br>
+                <code style="color:var(--acc2)">json</code> &rarr; Documents, collections, KV<br>
+                <code style="color:var(--acc2)">blob</code> &rarr; Binary files<br>
+                <code style="color:var(--acc2)">default</code> &rarr; Fallback for any type
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="s-keys" class="sec">
+          <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+            <div>
+              <div class="ph">API Keys</div>
+              <div class="ps">Scoped per application. Raw key shown once &mdash; copy immediately.</div>
+            </div>
+            <button class="btn" id="btn-new-key">+ Generate</button>
+          </div>
+          <div class="card" style="padding:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Prefix</th>
+                  <th>App</th>
+                  <th>Label</th>
+                  <th>Created</th>
+                  <th>Last Used</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="key-tbody">
+                <tr>
+                  <td colspan="7" class="empty">Loading&hellip;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="s-trash" class="sec">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px">
+            <div>
+              <div class="ph">Trash Bin</div>
+              <div class="ps">Items here are soft-deleted and can be permanently purged.</div>
+            </div>
+            <button class="btn-danger" id="btn-trash-empty">Empty Trash</button>
+          </div>
+          <div class="card" style="padding:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Size</th>
+                  <th>Deleted</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="trash-tbody">
+                <tr>
+                  <td colspan="5" class="empty">Trash is empty</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div id="s-audit" class="sec">
+          <div class="ph">Audit Logs</div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <select id="audit-app" style="width:200px"></select>
+            <button class="btn-ghost btn-sm" id="btn-audit-refresh">&#8635; Refresh</button>
+          </div>
+          <div class="card" style="padding:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Resource</th>
+                  <th>App</th>
+                  <th>Time</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody">
+                <tr>
+                  <td colspan="5" class="empty">Loading&hellip;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Side panel -->
+  <div class="panel" id="panel">
+    <div
+      style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--bord);flex-shrink:0;background:var(--card)">
+      <span id="panel-title" style="font-size:13px;font-weight:600;color:var(--sub)">Details</span>
+      <button class="btn-ghost btn-sm" id="btn-panel-close">&#10005;</button>
+    </div>
+    <div id="panel-body" style="flex:1;overflow-y:auto;padding:20px"></div>
+  </div>
+  <div class="ov" id="overlay"></div>
+
+  <!-- Modals -->
+  <div class="mb" id="m-app">
+    <div class="mo">
+      <div class="moh" id="m-app-h">New Application</div>
+      <input type="hidden" id="m-app-id">
+      <div class="fg"><label class="fl">Name *</label><input id="m-app-name" placeholder="My App"></div>
+      <div class="fg"><label class="fl">Description</label><input id="m-app-desc" placeholder="Brief description"></div>
+      <div
+        style="background:var(--bg);border:1px dashed var(--bord);border-radius:var(--r);padding:14px;margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;color:var(--acc2);margin-bottom:10px">GitHub Sync (optional)</div>
+        <div class="fg"><label class="fl">Owner</label><input id="m-app-gho" placeholder="my-org"></div>
+        <div class="fg"><label class="fl">Repository</label><input id="m-app-ghr" placeholder="metadata-store"></div>
+        <div class="fg"><label class="fl">PAT (leave blank to keep existing)</label><input type="password"
+            id="m-app-ghp" placeholder="ghp_..."></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" id="m-app-sync"
+            style="width:auto"><label for="m-app-sync" style="font-size:12px">Enable daily sync</label></div>
+      </div>
+      <div class="moa"><button class="btn-ghost" id="m-app-cancel">Cancel</button><button class="btn"
+          id="m-app-save">Save</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-bot">
+    <div class="mo">
+      <div class="moh">Add Telegram Bot</div>
+      <div class="fg"><label class="fl">Bot Token (from @BotFather)</label><input id="m-bot-tok"
+          placeholder="123456:ABC-DEF..."></div>
+      <div class="fg"><label class="fl">Display name</label><input id="m-bot-usr" placeholder="storage_bot_1"></div>
+      <div class="moa"><button class="btn-ghost" id="m-bot-cancel">Cancel</button><button class="btn"
+          id="m-bot-save">Add Bot</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-chan">
+    <div class="mo">
+      <div class="moh">Add Channel Route</div>
+      <div class="fg"><label class="fl">Type (e.g. json, image, default)</label><input id="m-chan-type"
+          placeholder="json"></div>
+      <div class="fg"><label class="fl">Telegram Channel ID</label><input id="m-chan-id" placeholder="-100123456789">
+      </div>
+      <div class="moa"><button class="btn-ghost" id="m-chan-cancel">Cancel</button><button class="btn"
+          id="m-chan-save">Save Route</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-upload">
+    <div class="mo">
+      <div class="moh">Upload File</div>
+      <div class="fg"><label class="fl">Application *</label><select id="m-upload-app"></select></div>
+      <div class="fg"><label class="fl">Channel (optional)</label><select id="m-upload-chan"></select></div>
+      <div class="fg"><label class="fl">Storage Pool (optional)</label><input id="m-upload-pool"
+          placeholder="public-assets"></div>
+      <div class="fg"><label class="fl">File *</label><input type="file" id="m-upload-input"></div>
+      <div class="moa"><button class="btn-ghost" id="m-upload-cancel">Cancel</button><button class="btn"
+          id="m-upload-save">Upload</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-key">
+    <div class="mo">
+      <div class="moh">Generate API Key</div>
+      <div class="fg"><label class="fl">Application *</label><select id="m-key-app"></select></div>
+      <div class="fg"><label class="fl">Label (optional)</label><input id="m-key-lbl" placeholder="production-server">
+      </div>
+      <div id="m-key-reveal" style="display:none">
+        <div style="color:var(--amb);font-size:11px;margin-bottom:6px">&#9888; Copy this key now &mdash; it will never
+          be shown again.</div>
+        <div class="key-box" id="m-key-val"></div>
+        <button class="btn-ghost btn-sm" style="margin-top:6px" id="m-key-copy">Copy Key</button>
+      </div>
+      <div class="moa"><button class="btn-ghost" id="m-key-close">Close</button><button class="btn"
+          id="m-key-gen">Generate</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-coll">
+    <div class="mo" style="width:600px">
+      <div class="moh" id="m-coll-h">New Collection</div>
+      <input type="hidden" id="m-coll-orig">
+      <div class="fg"><label class="fl">Collection name *</label><input id="m-coll-name" placeholder="users"></div>
+      <div class="fg"><label class="fl">Description</label><input id="m-coll-desc" placeholder="User records"></div>
+      <div class="fg"><label class="fl">Channel type</label><select id="m-coll-chan"></select></div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <label class="fl" style="margin:0">Schema Fields</label>
+          <button class="btn-ghost btn-sm" id="btn-add-sf">+ Field</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 90px 58px 80px 28px;gap:4px;margin-bottom:4px;padding:0 2px">
+          <span style="font-size:10px;color:var(--sub)">Name</span>
+          <span style="font-size:10px;color:var(--sub)">Type</span>
+          <span style="font-size:10px;color:var(--sub)">Req?</span>
+          <span style="font-size:10px;color:var(--sub)">Default</span>
+          <span></span>
+        </div>
+        <div id="sf-list"></div>
+      </div>
+      <div class="moa"><button class="btn-ghost" id="m-coll-cancel">Cancel</button><button class="btn"
+          id="m-coll-save">Save Collection</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-doc">
+    <div class="mo" style="width:580px">
+      <div class="moh" id="m-doc-h">New Document</div>
+      <div class="fg"><label class="fl">API Key (auto-filled if cached)</label><input id="m-doc-apikey"
+          placeholder="dp_..."></div>
+      <div id="m-doc-form"></div>
+      <div class="moa"><button class="btn-ghost" id="m-doc-cancel">Cancel</button><button class="btn"
+          id="m-doc-save">Save</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-prev">
+    <div class="mo" style="width:660px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="moh" id="m-prev-title" style="margin:0">Preview</div>
+        <button class="btn-ghost btn-sm" id="m-prev-close">&#10005;</button>
+      </div>
+      <div id="m-prev-body"></div>
+      <div class="moa"><button class="btn-ghost" id="m-prev-cancel">Close</button><button class="btn"
+          id="m-prev-dl">Download</button></div>
+    </div>
+  </div>
+
+  <div class="mb" id="m-recovery">
+    <div class="mo">
+      <div class="moh">E2EE Recovery Phrase</div>
+      <div id="recovery-setup">
+        <div class="ps">Generate a 12-word recovery phrase to secure your data. Write it down and keep it safe!</div>
+        <button class="btn" style="width:100%" id="btn-gen-phrase">Generate New Phrase</button>
+      </div>
+      <div id="recovery-display" style="display:none">
+        <div class="code" id="phrase-val" style="font-size:14px;text-align:center;padding:16px;color:var(--grn)"></div>
+        <div class="ps" style="margin-top:12px;color:var(--amb)">&#9888; Warning: This phrase will never be shown again.
+          Confirm you've saved it.</div>
+        <button class="btn" style="width:100%" id="btn-confirm-phrase">I've saved it</button>
+      </div>
+      <div id="recovery-status" style="display:none;text-align:center;padding:20px">
+        <div style="color:var(--grn);font-size:24px;margin-bottom:8px">&#10004;</div>
+        <div style="font-weight:700">Recovery Phrase Set</div>
+        <div class="ps">Your data is secured with a recovery secondary key.</div>
+      </div>
+      <div class="moa"><button class="btn-ghost" id="m-recovery-close">Close</button></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    'use strict';
+    // ── State ────────────────────────────────────────────────────────────────────
+    const S = {
+      token: localStorage.getItem('dp_t') || '',
+      apps: [],
+      e2ee: false, e2eeKey: null,
+      filePg: 0, fileTotal: 0, fileLimit: 50,
+      termHist: [], termIdx: -1,
+      docApp: null, docColl: null,
+      fileTab: 'all',
+      collSchema: null,
+      lastQBody: null,
+      sqlRows: null, sqlCols: null,
+      _keyCache: {},
+    };
+    try { S.termHist = JSON.parse(localStorage.getItem('dp_th') || '[]'); } catch (e) { }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────────
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const fmtB = b => { b = parseInt(b) || 0; if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(1) + ' KB'; if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB'; return (b / 1073741824).toFixed(2) + ' GB'; };
+    const rt = ts => { if (!ts) return '&mdash;'; const d = Date.now() - ts; if (d < 60000) return 'just now'; if (d < 3600000) return Math.floor(d / 60000) + 'm ago'; if (d < 86400000) return Math.floor(d / 3600000) + 'h ago'; return new Date(ts).toLocaleDateString(); };
+    async function sha256(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+
+    let _toastT;
+    function toast(msg, type = 'ok') {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = type === 'err' ? 'e' : type === 'warn' ? 'w' : '';
+      el.style.display = 'block';
+      clearTimeout(_toastT);
+      _toastT = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function debounce(fn, ms) {
+      let timeout;
+      return function (...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    function c2(btn, label) {
+      if (btn.dataset.confirmed) return true;
+      btn.dataset.confirmed = '1';
+      const orig = btn.innerHTML;
+      btn.innerHTML = 'Sure?';
+      btn.classList.add('btn-warn');
+      setTimeout(() => { delete btn.dataset.confirmed; btn.innerHTML = orig; btn.classList.remove('btn-warn'); }, 3000);
+      return false;
+    }
+
+    // ── API ───────────────────────────────────────────────────────────────────────
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + S.token,
+          ...(opts.headers || {}),
+        },
+      });
+      if (res.status === 204) return { ok: true };
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (e) { data = { ok: false, error: text || 'HTTP ' + res.status }; }
+      if (!res.ok) throw Object.assign(new Error(data.error || 'HTTP ' + res.status), { detail: data.detail, status: res.status });
+      return data;
+    }
+
+    async function getAppKey(appId) {
+      if (!appId) return S.token;
+      const cached = localStorage.getItem('dp_key_' + appId);
+      if (cached) return cached;
+
+      // Auto-fetch the first active key if not cached
+      try {
+        const d = await api('/api/admin/keys?app=' + appId);
+        const k = d.keys?.find(x => x.is_active);
+        if (k) {
+          // Attempt to reveal it if it has encrypted raw part
+          if (k.key_raw_enc) {
+            const r = await api('/api/admin/keys/reveal', { method: 'POST', body: JSON.stringify({ id: k.id }) });
+            if (r.key) {
+              localStorage.setItem('dp_key_' + appId, r.key);
+              return r.key;
+            }
+          }
+        }
+      } catch (e) { console.warn('Failed to auto-fetch app key:', e.message); }
+
+      return S.token; // Fallback to master token (might fail for some routes)
+    }
+
+    // ── E2EE ─────────────────────────────────────────────────────────────────────
+    async function deriveKey(pw) {
+      const enc = new TextEncoder();
+      const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: enc.encode('dp2-e2ee'), iterations: 100000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+      );
+    }
+
+    async function e2eeEnc(data) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, S.e2eeKey, data);
+      const out = new Uint8Array(12 + ct.byteLength);
+      out.set(iv); out.set(new Uint8Array(ct), 12);
+      return out;
+    }
+
+    async function e2eeDec(data) {
+      const u8 = new Uint8Array(data);
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.slice(0, 12) }, S.e2eeKey, u8.slice(12));
+    }
+
+    // ── Auth / Lock ───────────────────────────────────────────────────────────────
+    function setStatus(msg, state) {
+      $('s-txt').textContent = msg;
+      const dot = $('s-dot');
+      dot.className = 'dot' + (state === 'e' ? ' e' : state === 'w' ? ' w' : '');
+    }
+
+    async function unlock() {
+      const pw = $('l-pw').value.trim();
+      if (!pw) return;
+      S.token = pw;
+      try {
+        await api('/api/admin/apps');
+        localStorage.setItem('dp_t', pw);
+        $('lock').classList.add('gone');
+        boot();
+      } catch (e) {
+        $('l-err').textContent = e.status === 401 ? 'Incorrect password' : (e.message || 'Server error');
+        $('l-pw').classList.add('shk');
+        setTimeout(() => $('l-pw').classList.remove('shk'), 400);
+        S.token = '';
+        localStorage.removeItem('dp_t');
+      }
+    }
+
+    $('l-btn').addEventListener('click', unlock);
+    $('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+    // Auto-unlock if token stored
+    if (S.token) {
+      api('/api/admin/apps').then(() => { $('lock').classList.add('gone'); boot(); }).catch(() => { });
+    }
+
+    // ── Boot ──────────────────────────────────────────────────────────────────────
+    async function boot() {
+      setStatus('Connecting…', 'w');
+      try {
+        const d = await api('/api/admin/apps');
+        S.apps = d.apps || [];
+        fillAppSelects();
+        setStatus('Connected', '');
+        nav('apps');
+      } catch (e) {
+        setStatus('Error', 'e');
+        toast(e.message, 'err');
+      }
+    }
+
+    function fillAppSelects() {
+      const opts = '<option value="">Select App…</option>' + S.apps.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+      const allOpts = '<option value="">All apps</option>' + S.apps.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+      ['coll-app', 'm-key-app', 'qe-app'].forEach(id => { const el = $(id); if (!el) return; const c = el.value; el.innerHTML = opts; if (c) el.value = c; });
+      ['file-app', 'kv-app', 'audit-app'].forEach(id => { const el = $(id); if (!el) return; const c = el.value; el.innerHTML = allOpts; if (c) el.value = c; });
+    }
+
+    // ── Navigation ────────────────────────────────────────────────────────────────
+    const LABELS = { apps: 'Applications', collections: 'Collections', files: 'File Storage', kv: 'KV Store', query: 'Query Engine', terminal: 'SQL Terminal', bots: 'Bot Pool', channels: 'Channel Routing', keys: 'API Keys', trash: 'Trash Bin', audit: 'Audit Logs' };
+    const LOADERS = { apps: loadApps, collections: loadCollections, files: () => { loadFiles(true); loadStorageStats(); }, kv: loadKVNs, bots: loadBots, channels: loadChannels, keys: loadKeys, trash: loadTrash, audit: loadAudit };
+
+    function nav(sec) {
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('on'));
+      const section = $('s-' + sec);
+      if (section) section.classList.add('on');
+      const navBtn = document.querySelector(`.nav-item[data-sec="${sec}"]`);
+      if (navBtn) navBtn.classList.add('on');
+      $('bc').textContent = LABELS[sec] || sec;
+      if (LOADERS[sec]) LOADERS[sec]();
+    }
+
+    document.querySelectorAll('.nav-item[data-sec]').forEach(btn => {
+      btn.addEventListener('click', () => nav(btn.dataset.sec));
+    });
+
+    // ── Panel & Modals ────────────────────────────────────────────────────────────
+    function openPanel(title) {
+      $('panel-title').textContent = title;
+      $('panel').classList.add('on');
+      $('overlay').classList.add('on');
+    }
+    function closePanel() {
+      $('panel').classList.remove('on');
+      $('overlay').classList.remove('on');
+    }
+    function openModal(id) { $(id).classList.add('on'); }
+    function closeModal(id) { $(id).classList.remove('on'); }
+
+    $('btn-panel-close').addEventListener('click', closePanel);
+    $('overlay').addEventListener('click', closePanel);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closePanel();
+        document.querySelectorAll('.mb.on').forEach(m => m.classList.remove('on'));
+      }
+    });
+    document.querySelectorAll('.mb').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); });
+    });
+
+    // ── E2EE toggle ───────────────────────────────────────────────────────────────
+    $('btn-e2ee').addEventListener('click', async () => {
+      if (!S.e2ee) {
+        S.e2eeKey = await deriveKey(S.token);
+        S.e2ee = true;
+        $('e2ee-pill').style.display = '';
+        toast('E2EE enabled — files encrypted in browser');
+      } else {
+        S.e2ee = false; S.e2eeKey = null;
+        $('e2ee-pill').style.display = 'none';
+        toast('E2EE disabled', 'warn');
+      }
+    });
+
+    // ── Applications ──────────────────────────────────────────────────────────────
+    async function loadApps() {
+      try {
+        const d = await api('/api/admin/apps');
+        S.apps = d.apps || [];
+        fillAppSelects();
+        const el = $('app-list');
+        if (!S.apps.length) { el.innerHTML = '<div class="card empty">No apps yet. Create one to get started.</div>'; return; }
+        el.innerHTML = S.apps.map(a => `
+      <div class="card" style="cursor:pointer" data-appid="${esc(a.id)}" data-action="open-app">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:700;font-size:14px">${esc(a.name)}</div>
+          <span class="badge ${a.status === 'active' ? 'ba' : 'bi'}">${esc(a.status)}</span>
+        </div>
+        <div style="font-size:11px;color:var(--sub);margin-bottom:10px">${esc(a.description || 'No description')}</div>
+        <div style="display:flex;gap:12px;font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:10px">
+          <span>${fmtB(a.total_bytes || 0)}</span>
+          <span>${(a.total_files || 0).toLocaleString()} files</span>
+          <span>${a.sync_enabled ? 'Sync ON' : 'Sync OFF'}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" data-action="open-app" data-appid="${esc(a.id)}">Dashboard</button>
+          <button class="btn-ghost btn-sm" data-action="edit-app" data-appid="${esc(a.id)}">Edit</button>
+          <button class="btn-ghost btn-sm" data-action="sync-app" data-appid="${esc(a.id)}">Sync</button>
+          <button class="btn-danger btn-sm" data-action="del-app" data-appid="${esc(a.id)}">Delete</button>
+        </div>
+      </div>`).join('');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    $('app-list').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const appId = btn.dataset.appid;
+      if (action === 'open-app') openAppPanel(appId);
+      if (action === 'edit-app') editApp(appId);
+      if (action === 'sync-app') syncApp(appId, btn);
+      if (action === 'del-app') delApp(appId, btn);
+    });
+
+    $('btn-new-app').addEventListener('click', () => {
+      $('m-app-h').textContent = 'New Application';
+      $('m-app-id').value = '';
+      ['m-app-name', 'm-app-desc', 'm-app-gho', 'm-app-ghr', 'm-app-ghp'].forEach(id => $(id).value = '');
+      $('m-app-sync').checked = false;
+      openModal('m-app');
+    });
+
+    function editApp(id) {
+      const a = S.apps.find(x => x.id === id);
+      if (!a) return;
+      $('m-app-h').textContent = 'Edit Application';
+      $('m-app-id').value = a.id;
+      $('m-app-name').value = a.name || '';
+      $('m-app-desc').value = a.description || '';
+      $('m-app-gho').value = a.github_owner || '';
+      $('m-app-ghr').value = a.github_repo || '';
+      $('m-app-ghp').value = '';
+      $('m-app-sync').checked = !!a.sync_enabled;
+      openModal('m-app');
+    }
+
+    async function saveApp() {
+      const id = $('m-app-id').value;
+      const body = {
+        name: $('m-app-name').value.trim(),
+        description: $('m-app-desc').value.trim(),
+        github_owner: $('m-app-gho').value.trim() || null,
+        github_repo: $('m-app-ghr').value.trim() || null,
+        sync_enabled: $('m-app-sync').checked,
+      };
+      const pat = $('m-app-ghp').value.trim();
+      if (pat) body.github_pat = pat;
+      if (!body.name) return toast('Name is required', 'err');
+      try {
+        if (id) await api('/api/admin/apps/' + id, { method: 'PUT', body: JSON.stringify(body) });
+        else await api('/api/admin/apps', { method: 'POST', body: JSON.stringify(body) });
+        closeModal('m-app'); loadApps(); toast(id ? 'App updated' : 'App created');
+      } catch (e) { toast(e.message + (e.detail ? ': ' + JSON.stringify(e.detail) : ''), 'err'); }
+    }
+
+    async function syncApp(id, btn) {
+      const orig = btn.textContent; btn.textContent = '…'; btn.disabled = true;
+      try { const r = await api('/api/admin/apps/' + id + '/sync', { method: 'POST' }); toast('Synced ' + r.synced + ' records'); }
+      catch (e) { toast(e.message, 'err'); }
+      finally { btn.textContent = orig; btn.disabled = false; }
+    }
+
+    async function delApp(id, btn) {
+      if (!c2(btn, 'Delete')) return;
+      try { await api('/api/admin/apps/' + id, { method: 'DELETE' }); loadApps(); toast('App deleted'); }
+      catch (e) { toast(e.message, 'err'); delete btn.dataset.confirmed; btn.textContent = 'Delete'; }
+    }
+
+    async function openAppPanel(appId) {
+      openPanel('App Dashboard');
+      const body = $('panel-body');
+      body.innerHTML = '<div class="empty">Loading…</div>';
+      try {
+        const d = await api('/api/admin/apps/' + appId + '/dashboard');
+        const a = d.app;
+        body.innerHTML = `
+      <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">${esc(a.name)}</div><div style="color:var(--sub);font-size:11px">${esc(a.description || '')}</div></div>
+      <div class="g3" style="margin-bottom:16px">
+        <div class="scard"><div class="sv">${(a.total_files || 0).toLocaleString()}</div><div class="sl">Files</div></div>
+        <div class="scard"><div class="sv">${fmtB(a.total_bytes || 0)}</div><div class="sl">Storage</div></div>
+        <div class="scard"><div class="sv">${(a.total_requests || 0).toLocaleString()}</div><div class="sl">Requests</div></div>
+      </div>
+      ${(d.collections || []).length ? `<div class="card" style="margin-bottom:12px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Collections</div><div style="display:flex;flex-wrap:wrap;gap:5px">${(d.collections || []).map(c => `<span class="badge bf">${esc(c.name)}</span>`).join('')}</div></div>` : ''}
+      ${(d.metrics || []).length ? `<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">Last 30 Days</div><table><thead><tr><th>Day</th><th>Ingress</th><th>Egress</th><th>Calls</th></tr></thead><tbody>${(d.metrics || []).map(m => `<tr><td class="mono">${m.day}</td><td class="mono">${fmtB(m.ingress)}</td><td class="mono">${fmtB(m.egress)}</td><td class="mono">${m.api_calls}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+      } catch (e) { body.innerHTML = `<div class="empty">Error: ${esc(e.message)}</div>`; }
+    }
+
+    $('m-app-save').addEventListener('click', saveApp);
+    $('m-app-cancel').addEventListener('click', () => closeModal('m-app'));
+
+    // ── Collections ───────────────────────────────────────────────────────────────
+    $('coll-app').addEventListener('change', loadCollections);
+
+    async function loadCollections() {
+      const appId = $('coll-app').value;
+      const el = $('coll-list');
+      if (!appId) { el.innerHTML = '<div class="card empty">Select an application above</div>'; return; }
+      try {
+        const d = await api('/api/admin/apps/' + appId + '/dashboard');
+        const colls = d.collections || [];
+        if (!colls.length) { el.innerHTML = '<div class="card empty">No collections. Create one to define your schema.</div>'; return; }
+        el.innerHTML = '<div class="g2">' + colls.map(c => {
+          let fields = [];
+          try { fields = JSON.parse(c.schema_json || '{"fields":[]}').fields || []; } catch (e) { }
+          return `<div class="card" style="cursor:pointer">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:700">${esc(c.name)}</div>
+          <span class="badge bf" style="font-size:9px">${esc(c.channel_type || 'json')}</span>
+        </div>
+        <div style="font-size:11px;color:var(--sub);margin-bottom:8px">${esc(c.description || 'No description')}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
+          ${fields.map(f => `<span class="badge bi" style="font-size:9px">${esc(f.name)}:${esc(f.type || 'any')}${f.required ? '*' : ''}</span>`).join('')}
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" data-action="browse-coll" data-appid="${esc(appId)}" data-coll="${esc(c.name)}">Browse</button>
+          <button class="btn-ghost btn-sm" data-action="edit-coll" data-appid="${esc(appId)}" data-coll="${esc(c.name)}">Edit</button>
+          <button class="btn-danger btn-sm" data-action="del-coll" data-appid="${esc(appId)}" data-coll="${esc(c.name)}">Delete</button>
+        </div>
+      </div>`;
+        }).join('') + '</div>';
+      } catch (e) { el.innerHTML = `<div class="card empty">Error: ${esc(e.message)}</div>`; }
+    }
+
+    $('coll-list').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const { action, appid, coll } = btn.dataset;
+      if (action === 'browse-coll') openCollPanel(appid, coll);
+      if (action === 'edit-coll') editCollByName(appid, coll);
+      if (action === 'del-coll') delCollByName(appid, coll, btn);
+    });
+
+    $('btn-new-coll').addEventListener('click', async () => {
+      const appId = $('coll-app').value;
+      if (!appId) return toast('Select an app first', 'warn');
+      $('m-coll-h').textContent = 'New Collection';
+      $('m-coll-orig').value = '';
+      ['m-coll-name', 'm-coll-desc'].forEach(id => $(id).value = '');
+      await bldChanSelect();
+      $('m-coll-chan').value = 'json';
+      $('sf-list').innerHTML = '';
+      addSF();
+      openModal('m-coll');
+    });
+
+    async function bldChanSelect(selected) {
+      const d = await api('/api/admin/channels');
+      const chans = d.channels || [];
+      const el = $('m-coll-chan');
+      el.innerHTML = chans.map(c => `<option value="${esc(c.type)}">${esc(c.type)} (${esc(c.channel_id)})</option>`).join('');
+      if (!chans.find(c => c.type === 'json')) el.innerHTML += `<option value="json">json (manual backup)</option>`;
+      if (selected) el.value = selected;
+    }
+
+    function addSF(f = {}) {
+      const id = 'sf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const div = document.createElement('div');
+      div.className = 'sf-row'; div.id = id;
+      const typeOpts = ['string', 'number', 'integer', 'boolean', 'array', 'object', 'ref', 'file', 'any'].map(t =>
+        `<option value="${t}"${f.type === t || (!f.type && t === 'any') ? ' selected' : ''}>${t}</option>`
+      ).join('');
+      div.innerHTML = `
+    <input placeholder="field_name" value="${esc(f.name || '')}" data-f="name">
+    <select data-f="type">${typeOpts}</select>
+    <div style="display:flex;align-items:center;justify-content:center"><input type="checkbox" ${f.required ? 'checked' : ''} data-f="req" style="width:auto"></div>
+    <input placeholder="default" value="${esc(f.default !== undefined ? String(f.default) : '')}" data-f="def">
+    <button class="btn-danger btn-sm" style="padding:3px 6px" data-sfid="${id}">&#10005;</button>`;
+      $('sf-list').appendChild(div);
+    }
+
+    $('btn-add-sf').addEventListener('click', () => addSF());
+    $('sf-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sfid]');
+      if (btn) $(btn.dataset.sfid)?.remove();
+    });
+
+    function getSFs() {
+      return Array.from($('sf-list').children).map(div => {
+        const g = attr => div.querySelector(`[data-f="${attr}"]`);
+        const name = g('name')?.value.trim();
+        if (!name) return null;
+        const f = { name, type: g('type')?.value || 'any' };
+        if (g('req')?.checked) f.required = true;
+        const def = g('def')?.value.trim();
+        if (def) { try { f.default = JSON.parse(def); } catch (e) { f.default = def; } }
+        return f;
+      }).filter(Boolean);
+    }
+
+    async function editCollByName(appId, name) {
+      try {
+        const d = await api('/api/admin/sql', { method: 'POST', body: JSON.stringify({ sql: `SELECT * FROM collections WHERE app_id='${appId}' AND name='${name.replace(/'/g, "''")}' LIMIT 1` }) });
+        const row = d.rows?.[0];
+        if (!row) return toast('Collection not found', 'err');
+        $('m-coll-h').textContent = 'Edit Collection';
+        $('m-coll-orig').value = name;
+        $('m-coll-name').value = row.name || '';
+        $('m-coll-desc').value = row.description || '';
+        await bldChanSelect(row.channel_type || 'json');
+        $('sf-list').innerHTML = '';
+        try { (JSON.parse(row.schema_json || '{"fields":[]}').fields || []).forEach(f => addSF(f)); } catch (e) { addSF(); }
+        openModal('m-coll');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    async function saveColl() {
+      const appId = $('coll-app').value;
+      const orig = $('m-coll-orig').value;
+      const name = $('m-coll-name').value.trim();
+      if (!name) return toast('Name is required', 'err');
+      const schema = JSON.stringify({ fields: getSFs() }).replace(/'/g, "''");
+      const ct = ($('m-coll-chan').value.trim() || 'json').replace(/'/g, "''");
+      const desc = ($('m-coll-desc').value.trim()).replace(/'/g, "''");
+      const nm = name.replace(/'/g, "''");
+      try {
+        if (orig) {
+          await api('/api/admin/sql', {
+            method: 'POST', body: JSON.stringify({
+              sql:
+                `UPDATE collections SET name='${nm}', description='${desc}', channel_type='${ct}', schema_json='${schema}', updated_at=${Date.now()} WHERE app_id='${appId}' AND name='${orig.replace(/'/g, "''")}' `
+            })
+          });
+        } else {
+          const id = 'col_' + Math.random().toString(36).slice(2, 12);
+          const now = Date.now();
+          await api('/api/admin/sql', {
+            method: 'POST', body: JSON.stringify({
+              sql:
+                `INSERT INTO collections(id,app_id,name,description,schema_json,channel_type,indexes_json,created_at,updated_at) VALUES('${id}','${appId}','${nm}','${desc}','${schema}','${ct}','[]',${now},${now})`
+            })
+          });
+        }
+        closeModal('m-coll'); loadCollections(); toast(orig ? 'Collection updated' : 'Collection created');
+      } catch (e) { toast(e.message + (e.detail ? ': ' + JSON.stringify(e.detail) : ''), 'err'); }
+    }
+
+    async function delCollByName(appId, name, btn) {
+      if (!c2(btn, 'Delete')) return;
+      try {
+        await api('/api/admin/sql', { method: 'POST', body: JSON.stringify({ sql: `DELETE FROM collections WHERE app_id='${appId}' AND name='${name.replace(/'/g, "''")}'` }) });
+        loadCollections(); toast('Collection deleted');
+      } catch (e) { toast(e.message, 'err'); delete btn.dataset.confirmed; btn.textContent = 'Delete'; }
+    }
+
+    async function openCollPanel(appId, collName) {
+      S.docApp = appId; S.docColl = collName;
+      openPanel('Collection: ' + collName);
+      const body = $('panel-body');
+      body.innerHTML = '<div class="empty">Loading…</div>';
+      try {
+        const [cRes, qRes] = await Promise.all([
+          api('/api/admin/sql', { method: 'POST', body: JSON.stringify({ sql: `SELECT schema_json FROM collections WHERE app_id='${appId}' AND name='${collName.replace(/'/g, "''")}' LIMIT 1` }) }),
+          api('/api/admin/query', { method: 'POST', body: JSON.stringify({ app_id: appId, collection: collName, limit: 30 }) })
+        ]);
+
+        const schema = JSON.parse(cRes.rows[0]?.schema_json || '{"fields":[]}');
+        S.collSchema = schema;
+        const fields = schema.fields || [];
+
+        body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+        <div><div style="font-size:16px;font-weight:800">${esc(collName)}</div><div style="color:var(--sub);font-size:11px">${qRes.total || 0} documents</div></div>
+        <button class="btn btn-sm" id="panel-new-doc">+ New Document</button>
+      </div>
+      <div class="tab-ov"><table><thead><tr>
+        <th>Key</th>
+        ${fields.map(f => `<th>${esc(f.name)}</th>`).join('')}
+        <th>Size</th>
+        <th>Created</th>
+      </tr></thead>
+      <tbody>${(qRes.rows || []).length ? (qRes.rows || []).map(r => `<tr>
+        <td class="mono" style="color:var(--acc2)">${esc(r.key || r.id || '—')}</td>
+        ${fields.map(f => {
+          const val = r.index && r.index[f.name] !== undefined ? r.index[f.name] : null;
+          return `<td style="font-size:11px;color:var(--sub);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(val === null ? '—' : (typeof val === 'object' ? JSON.stringify(val) : String(val)))}</td>`;
+        }).join('')}
+        <td class="mono">${fmtB(r.size_bytes)}</td>
+        <td class="mono" style="color:var(--sub)">${rt(r.created_at)}</td>
+      </tr>`).join('') : `<tr><td colspan="${fields.length + 3}" class="empty">No documents</td></tr>`}
+      </tbody></table></div>`;
+
+        $('panel-new-doc').addEventListener('click', async () => {
+          $('m-doc-h').textContent = 'New Document';
+          bldDocForm(fields);
+          $('m-doc-apikey').value = await getAppKey(appId);
+          openModal('m-doc');
+        });
+      } catch (e) {
+        body.innerHTML = `<div class="empty">Error: ${esc(e.message)}</div>`;
+      }
+    }
+
+    function bldDocForm(fields) {
+      const target = $('m-doc-form');
+      target.innerHTML = fields.map(f => {
+        let input = `<input data-field="${esc(f.name)}" placeholder="${esc(f.default || '')}">`;
+        if (f.type === 'number' || f.type === 'integer') input = `<input type="number" data-field="${esc(f.name)}" placeholder="${esc(f.default || '0')}">`;
+        if (f.type === 'boolean') input = `<input type="checkbox" data-field="${esc(f.name)}" style="width:auto">`;
+        if (f.type === 'array') input = `<input data-field="${esc(f.name)}" data-type="array" placeholder="val1, val2, ...">`;
+        if (f.type === 'object') input = `<input data-field="${esc(f.name)}" data-type="object" placeholder="key:val, key2:val2">`;
+        if (f.type === 'file') input = `<input type="file" data-field="${esc(f.name)}" data-type="file" style="font-size:10px">`;
+        if (f.type === 'ref') input = `<input data-field="${esc(f.name)}" placeholder="Reference ID">`;
+
+        return `<div class="fg"><label class="fl">${esc(f.name)}${f.required ? ' *' : ''} <span style="font-size:9px;color:var(--muted)">(${esc(f.type)})</span></label>${input}</div>`;
+      }).join('');
+    }
+
+    $('panel-body').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'view-doc') viewDoc(btn.dataset.appid, btn.dataset.coll, btn.dataset.key);
+    });
+
+    async function viewDoc(appId, coll, key) {
+      const appKey = await getAppKey(appId);
+      try {
+        const d = await api('/api/collections/' + encodeURIComponent(coll) + '/docs/' + encodeURIComponent(key), { headers: { 'Authorization': 'Bearer ' + appKey } });
+        let content = JSON.stringify(d, null, 2);
+        if (d._e2ee) {
+          try {
+            if (!S.e2eeKey) S.e2eeKey = await deriveKey(S.token);
+            const dec = await e2eeDec(Uint8Array.from(atob(d._data), c => c.charCodeAt(0)));
+            content = new TextDecoder().decode(dec);
+          } catch (e) { content = `[Decryption Failed: ${e.message}]\n\n` + content; }
+        }
+        $('m-prev-title').textContent = 'Document: ' + key;
+        $('m-prev-body').innerHTML = `<pre class="code">${esc(content)}</pre>`;
+        $('m-prev-dl').onclick = () => { const bl = new Blob([content], { type: 'application/json' }); const u = URL.createObjectURL(bl); const a = document.createElement('a'); a.href = u; a.download = key + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+        openModal('m-prev');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    async function saveDoc() {
+      if (!S.docApp || !S.docColl || !S.collSchema) return toast('No collection state found', 'err');
+      const fields = S.collSchema.fields || [];
+      const body = {};
+      const appKey = $('m-doc-apikey').value.trim() || await getAppKey(S.docApp);
+
+      for (const f of fields) {
+        const el = document.querySelector(`[data-field="${f.name}"]`);
+        if (!el) continue;
+
+        if (f.type === 'file' && el.files?.[0]) {
+          const file = el.files[0];
+          const formData = new FormData();
+          formData.append('file', file);
+          const headers = { 'Authorization': 'Bearer ' + appKey };
+          if (S.e2ee) headers['X-E2EE'] = 'true';
+          const fRes = await api('/api/files', { method: 'POST', body: formData, headers });
+          body[f.name] = fRes.id;
+          continue;
+        }
+
+        let val = el.type === 'checkbox' ? el.checked : el.value.trim();
+        if (val === '' && !f.required) continue;
+        if (f.required && (val === '' || val === null)) return toast(`Field "${f.name}" is required`, 'err');
+
+        if (f.type === 'number' || f.type === 'integer') val = Number(val);
+        if (f.type === 'boolean') val = !!val;
+        if (f.type === 'array') {
+          val = val.split(',').map(s => s.trim()).filter(Boolean);
+        }
+        if (f.type === 'object') {
+          const obj = {};
+          val.split(',').forEach(pair => {
+            const [k, v] = pair.split(':').map(s => s.trim());
+            if (k && v !== undefined) {
+              try { obj[k] = JSON.parse(v); } catch (e) { obj[k] = v; }
+            }
+          });
+          val = obj;
+        }
+        body[f.name] = val;
+      }
+
+      let payload = body;
+      if (S.e2ee) {
+        if (!S.e2eeKey) S.e2eeKey = await deriveKey(S.token);
+        const enc = await e2eeEnc(new TextEncoder().encode(JSON.stringify(body)));
+        payload = { _e2ee: true, _data: btoa(String.fromCharCode(...enc)) };
+      }
+
+      const path = '/api/collections/' + encodeURIComponent(S.docColl) + '/docs';
+      try {
+        await api(path, { method: 'POST', body: JSON.stringify(payload), headers: { 'Authorization': 'Bearer ' + appKey } });
+        closeModal('m-doc'); openCollPanel(S.docApp, S.docColl); toast('Document saved');
+      } catch (e) { toast(e.message + (e.detail ? ': ' + JSON.stringify(e.detail) : ''), 'err'); }
+    }
+
+    $('m-coll-save').addEventListener('click', saveColl);
+    $('m-coll-cancel').addEventListener('click', () => closeModal('m-coll'));
+    $('m-doc-save').addEventListener('click', saveDoc);
+    $('m-doc-cancel').addEventListener('click', () => closeModal('m-doc'));
+    // btn-setup-sys was removed (element no longer exists in HTML)
+
+    // file-ext, btn-files-export-csv, btn-files-export-json listeners are registered below, near their usage context
+
+    // ── Analytics ─────────────────────────────────────────────────────────────────
+    async function loadStorageStats() {
+      const sec = $('analytics-section');
+      if (!sec) return;
+      try {
+        const d = await api('/api/admin/stats/storage');
+        const stats = d.stats || [];
+        if (!stats.length) { sec.style.display = 'none'; return; }
+        sec.style.display = 'block';
+
+        const total = stats.reduce((acc, s) => acc + s.total_size, 0);
+        $('analytics-total').textContent = `Total: ${fmtB(total)} / ${stats.length} types`;
+
+        // Fill extension dropdown
+        const extSel = $('file-ext');
+        const currentExt = extSel.value;
+        extSel.innerHTML = '<option value="">Ext&hellip;</option>';
+        const sortedExts = [...new Set(stats.map(s => s.extension))].sort();
+        sortedExts.forEach(ext => {
+          const opt = document.createElement('option');
+          opt.value = opt.textContent = ext;
+          if (ext === currentExt) opt.selected = true;
+          extSel.appendChild(opt);
+        });
+
+        // Render Pie Chart
+        const colors = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#9575cd', '#4db6ac', '#dce775', '#a1887f'];
+        let start = 0;
+        const gradient = stats.map((s, i) => {
+          const p = (s.total_size / total) * 100;
+          const res = `${colors[i % colors.length]} ${start}% ${start + p}%`;
+          start += p;
+          return res;
+        }).join(', ');
+        $('storage-pie').style.background = `conic-gradient(${gradient})`;
+
+        // Render List
+        $('storage-stats-list').innerHTML = stats.slice(0, 10).map((s, i) => `
+          <div style="display:flex;align-items:center;gap:10px;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+            <div style="width:12px;height:12px;border-radius:3px;background:${colors[i % colors.length]};box-shadow:0 0 5px ${colors[i % colors.length]}88"></div>
+            <div style="flex:1;font-weight:600;color:var(--sub)">.${esc(s.extension)}</div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--muted)">${fmtB(s.total_size)}</div>
+          </div>
+        `).join('');
+
+      } catch (e) { console.warn('Stats failed:', e.message); sec.style.display = 'none'; }
+    }
+
+    // ── Files ─────────────────────────────────────────────────────────────────────
+    async function loadFiles(reset = false) {
+      if (reset) S.filePg = 0;
+      const appId = $('file-app').value;
+      const search = $('file-search').value;
+      const ext = $('file-ext').value;
+      const params = new URLSearchParams({ limit: S.fileLimit, offset: S.filePg * S.fileLimit });
+      if (search) params.set('search', search);
+      if (ext) params.set('ext', ext);
+      if (S.fileTab === 'img') params.set('mime', 'image/');
+      if (appId) params.set('app_id', appId);
+
+      const path = (appId ? '/api/files?' : '/api/admin/browse?') + params.toString();
+      const hdr = appId ? { 'Authorization': 'Bearer ' + await getAppKey(appId) } : { 'Authorization': 'Bearer ' + S.token };
+      const tb = $('file-tbody');
+
+      // Update header
+      $('file-thead').innerHTML = S.fileTab === 'img'
+        ? `<tr><th>Name</th><th>Size</th><th>Dimensions</th><th>Created</th><th></th></tr>`
+        : `<tr><th>Name</th><th>Size</th><th>Extension</th><th>Chunks</th><th>Created</th><th></th></tr>`;
+
+      try {
+        const d = await api(path, { headers: hdr });
+        S.fileTotal = d.total || 0;
+        const files = d.files || [];
+        if (!files.length) { tb.innerHTML = `<tr><td colspan="${S.fileTab === 'img' ? 5 : 6}" class="empty">No files</td></tr>`; }
+        else {
+          const appKey = appId ? await getAppKey(appId) : S.token;
+          tb.innerHTML = files.map(f => {
+            const meta = f.metadata_json ? JSON.parse(f.metadata_json) : null;
+            const dim = meta?.width ? `${meta.width}x${meta.height}` : '—';
+            const extStr = f.file_name?.includes('.') ? f.file_name.split('.').pop().toLowerCase() : '—';
+
+            // Admin preview route: /api/admin/browse/:id/preview
+            const previewUrl = `/api/admin/browse/${f.id}/preview`; // Dashboard-only link
+
+            if (S.fileTab === 'img') {
+              return `<tr>
+                <td class="mono" title="${esc(f.id)}">${esc(f.file_name || f.id)}</td>
+                <td class="mono">${fmtB(f.size_bytes)}</td>
+                <td><span class="badge" style="background:var(--bg-l);color:var(--sub)">${dim}</span></td>
+                <td class="mono" style="color:var(--sub)">${rt(f.created_at)}</td>
+                <td style="display:flex;gap:4px">
+                  <button class="btn-ghost btn-sm" data-action="prev-file" data-fid="${esc(f.id)}" data-name="${esc(f.file_name || f.id)}" data-mime="${esc(f.mime_type || '')}" data-appid="${esc(f.app_id || appId)}">&#128065;</button>
+                  <button class="btn-ghost btn-sm" title="Download" data-action="dl-file" data-fid="${esc(f.id)}" data-appid="${esc(f.app_id || appId)}">&#8595;</button>
+                  <button class="btn-danger btn-sm" data-action="del-file" data-fid="${esc(f.id)}" data-appid="${esc(f.app_id || appId)}">&#10005;</button>
+                </td></tr>`;
+            } else {
+              return `<tr>
+                <td class="mono" title="${esc(f.id)}">${esc(f.file_name || f.id)}</td>
+                <td class="mono">${fmtB(f.size_bytes)}</td>
+                <td style="font-size:11px;color:var(--sub)">.${extStr}</td>
+                <td>${f.is_chunked ? `<span class="badge bf">${f.chunk_count}ch</span>` : '<span class="badge bi">1ch</span>'}</td>
+                <td class="mono" style="color:var(--sub)">${rt(f.created_at)}</td>
+                <td style="display:flex;gap:4px">
+                  <button class="btn-ghost btn-sm" data-action="prev-file" data-fid="${esc(f.id)}" data-name="${esc(f.file_name || f.id)}" data-mime="${esc(f.mime_type || '')}" data-appid="${esc(f.app_id || appId)}">&#128065;</button>
+                  <button class="btn-ghost btn-sm" data-action="dl-file"   data-fid="${esc(f.id)}" data-appid="${esc(f.app_id || appId)}">&#8595;</button>
+                  <button class="btn-danger btn-sm" data-action="del-file"  data-fid="${esc(f.id)}" data-appid="${esc(f.app_id || appId)}">&#10005;</button>
+                </td></tr>`;
+            }
+          }).join('');
+        }
+        const pages = Math.ceil(S.fileTotal / S.fileLimit);
+        $('fp-info').textContent = `Page ${S.filePg + 1} of ${Math.max(1, pages)} (${S.fileTotal} files)`;
+        $('fp-prev').disabled = S.filePg === 0;
+        $('fp-next').disabled = (S.filePg + 1) >= pages;
+      } catch (e) { tb.innerHTML = `<tr><td colspan="6" class="empty">Error: ${esc(e.message)}</td></tr>`; }
+    }
+
+    async function exportFiles(format) {
+      const appId = $('file-app').value;
+      const url = new URL(window.location.href);
+      const search = $('file-search').value;
+      const ext = $('file-ext').value;
+      const params = new URLSearchParams({ limit: 1000 });
+      if (search) params.set('search', search);
+      if (ext) params.set('ext', ext);
+
+      const path = appId ? '/api/files?' + params : '/api/admin/browse?' + params;
+      const hdr = appId ? { 'Authorization': 'Bearer ' + await getAppKey(appId) } : {};
+
+      toast(`Generating ${format.toUpperCase()}...`);
+      try {
+        const d = await api(path, { headers: hdr });
+        const files = d.files || [];
+        if (format === 'csv') {
+          const head = ['id', 'file_name', 'mime_type', 'size_bytes', 'created_at'].join(',');
+          const rows = files.map(f => [f.id, f.file_name, f.mime_type, f.size_bytes, f.created_at].map(v => `"${v}"`).join(','));
+          saveAs([head, ...rows].join('\n'), 'files_export.csv', 'text/csv');
+        } else {
+          saveAs(JSON.stringify(files, null, 2), 'files_export.json', 'application/json');
+        }
+      } catch (e) { toast('Export failed: ' + e.message, 'err'); }
+    }
+
+    function saveAs(content, name, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    $('file-tbody').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const fid = btn.dataset.fid;
+      const name = btn.dataset.name;
+      const mime = btn.dataset.mime;
+      const appid = btn.dataset.appid;
+      if (action === 'prev-file') prevFile(fid, name, mime, appid);
+      if (action === 'dl-file') dlFile(fid, appid);
+      if (action === 'del-file') delFile(fid, appid, btn);
+    });
+
+    $('file-app').addEventListener('change', () => loadFiles(true));
+    $('file-search').addEventListener('input', debounce(() => loadFiles(true), 200));
+    if ($('btn-files-refresh')) $('btn-files-refresh').addEventListener('click', () => loadFiles(false));
+    $('btn-file-upload').addEventListener('click', openUploadModal);
+    $('m-upload-save').addEventListener('click', uploadFile);
+    $('m-upload-cancel').addEventListener('click', () => closeModal('m-upload'));
+    $('fp-prev').addEventListener('click', () => { S.filePg = Math.max(0, S.filePg - 1); loadFiles(false); });
+    $('fp-next').addEventListener('click', () => { S.filePg++; loadFiles(false); });
+
+    $('tab-files-all').addEventListener('click', e => {
+      e.preventDefault();
+      S.fileTab = 'all';
+      $('tab-files-all').classList.add('on');
+      $('tab-files-img').classList.remove('on');
+      loadFiles(true);
+      loadStorageStats();
+    });
+
+    $('tab-files-img').addEventListener('click', e => {
+      e.preventDefault();
+      S.fileTab = 'img';
+      $('tab-files-img').classList.add('on');
+      $('tab-files-all').classList.remove('on');
+      loadFiles(true);
+      loadStorageStats();
+    });
+    $('btn-files-export-csv').addEventListener('click', () => exportFiles('csv'));
+    $('file-ext').addEventListener('change', () => loadFiles(true));
+
+    async function openUploadModal() {
+      const el = $('m-upload-app');
+      el.innerHTML = S.apps.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+      if (S.docApp) el.value = S.docApp;
+
+      const cel = $('m-upload-chan');
+      const d = await api('/api/admin/channels');
+      const chans = d.channels || [];
+      cel.innerHTML = '<option value="">Auto-detect by type</option>' + chans.map(c => `<option value="${esc(c.type)}">${esc(c.type)} (${esc(c.channel_id)})</option>`).join('');
+
+      $('m-upload-input').accept = S.fileTab === 'img' ? 'image/*' : '*/*';
+      ['m-upload-pool', 'm-upload-input'].forEach(id => $(id).value = '');
+      openModal('m-upload');
+    }
+
+    async function uploadFile() {
+      const appId = $('m-upload-app').value;
+      const chan = $('m-upload-chan').value;
+      const pool = $('m-upload-pool').value.trim();
+      const input = $('m-upload-input');
+      const file = input.files?.[0];
+      if (!file) return toast('Select a file', 'err');
+
+      const btn = $('m-upload-save');
+      const orig = btn.textContent; btn.textContent = 'Uploading…'; btn.disabled = true;
+
+      try {
+        const key = await getAppKey(appId);
+        const formData = new FormData();
+        formData.append('file', file);
+        const headers = { 'Authorization': 'Bearer ' + key };
+        if (S.e2ee) headers['X-E2EE'] = 'true';
+
+        let path = (S.fileTab === 'img' ? '/api/images?' : '/api/files?');
+        if (pool) path += 'pool=' + encodeURIComponent(pool) + '&';
+        if (chan) path += 'channel=' + encodeURIComponent(chan) + '&';
+        if (S.fileTab === 'img' && !chan) {
+          // If uploading to image tab without specific channel, we might need a hint or DASHBOARD_SECRET check
+          headers['Authorization'] = 'Bearer ' + S.token; // Use admin secret for image upload if no channel specified
+          headers['X-App-Key'] = key;
+        }
+
+        const r = await api(path, { method: 'POST', body: formData, headers });
+        closeModal('m-upload'); loadFiles(true); toast('File uploaded: ' + r.id);
+      } catch (e) { toast(e.message, 'err'); }
+      finally { btn.textContent = orig; btn.disabled = false; }
+    }
+
+    async function prevFile(fid, name, mime, appId) {
+      $('m-prev-title').textContent = 'Preview: ' + name;
+      $('m-prev-body').innerHTML = '<div style="text-align:center;padding:24px;color:var(--sub)">Loading…</div>';
+      $('m-prev-dl').onclick = () => dlFile(fid, appId);
+      openModal('m-prev');
+      try {
+        const res = await fetch('/api/admin/browse/' + fid + '/preview', { headers: { 'Authorization': 'Bearer ' + S.token } });
+        const d = await res.json();
+        const pb = $('m-prev-body');
+        if (d.type === 'image') {
+          let src = d.data_url;
+          if (S.e2ee && d.data_url) {
+            const b64 = d.data_url.split(',')[1];
+            const enc = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+            const dec = new Uint8Array(await e2eeDec(enc));
+            const N = 65536; let s = '';
+            for (let i = 0; i < dec.length; i += N) s += String.fromCharCode(...dec.subarray(i, i + N));
+            src = `data:${d.mime};base64,${btoa(s)}`;
+          }
+          let mhtml = '';
+          if (d.metadata) {
+            mhtml = `<div style="margin-top:12px;padding:12px;background:var(--bg-d);border-radius:6px;font-size:11px;border:1px solid var(--bord)">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div><span style="color:var(--sub)">Dimensions:</span> <b>${d.metadata.width}x${d.metadata.height}</b></div>
+                <div><span style="color:var(--sub)">Format:</span> <b>${d.metadata.format.toUpperCase()}</b></div>
+              </div>
+            </div>`;
+          }
+          pb.innerHTML = `<div style="text-align:center;background:var(--bg);border-radius:var(--r);padding:8px;border:1px solid var(--bord)"><img src="${src}" style="max-width:100%;max-height:440px;object-fit:contain"></div>${mhtml}`;
+        } else if (d.type === 'json') {
+          pb.innerHTML = `<pre class="code">${esc(JSON.stringify(d.content, null, 2))}${d.truncated ? '\n\n[… truncated]' : ''}</pre>`;
+        } else if (d.type === 'text') {
+          pb.innerHTML = `<pre class="code">${esc(d.content)}${d.truncated ? '\n\n[… truncated]' : ''}</pre>`;
+        } else {
+          pb.innerHTML = `<div style="padding:24px;text-align:center;color:var(--sub)">Binary file — use Download<br><span class="mono">${esc(d.mime || '')}</span></div>`;
+        }
+      } catch (e) { $('m-prev-body').innerHTML = `<div class="empty">Error: ${esc(e.message)}</div>`; }
+    }
+
+    async function dlFile(fid, appId) {
+      const path = appId ? '/api/files/' + fid : '/api/admin/browse/' + fid;
+      const token = appId ? await getAppKey(appId) : S.token;
+      const hdrs = { 'Authorization': 'Bearer ' + token };
+      if (S.e2ee) hdrs['X-E2EE'] = 'true';
+      try {
+        const res = await fetch(path, { headers: hdrs });
+        if (!res.ok) { toast('Download failed: ' + res.status, 'err'); return; }
+        const cd = res.headers.get('Content-Disposition') || '';
+        const nm = (cd.match(/filename="([^"]+)"/)?.[1]) || fid;
+        let data = await res.arrayBuffer();
+        if (S.e2ee) { try { data = await e2eeDec(data); } catch (e) { toast('E2EE decryption failed', 'warn'); } }
+        const blob = new Blob([data]);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = nm; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    async function delFile(fid, appId, btn) {
+      if (!c2(btn, '✕')) return;
+      const path = appId ? '/api/files/' + fid : '/api/admin/browse/' + fid;
+      const token = appId ? await getAppKey(appId) : S.token;
+      try { await api(path, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } }); loadFiles(false); toast('Deleted'); }
+      catch (e) { toast(e.message, 'err'); delete btn.dataset.confirmed; btn.textContent = '✕'; }
+    }
+
+    // ── KV ────────────────────────────────────────────────────────────────────────
+    $('kv-app').addEventListener('change', loadKVNs);
+
+    async function loadKVNs() {
+      const appId = $('kv-app').value;
+      const el = $('kv-ns-list');
+      if (!appId) { el.innerHTML = '<div style="color:var(--sub);font-size:11px">Select an app above</div>'; return; }
+      const appKey = await getAppKey(appId);
+      try {
+        const d = await api('/api/kv', { headers: { 'Authorization': 'Bearer ' + appKey } });
+        if (!d.namespaces?.length) { el.innerHTML = '<div style="color:var(--sub);font-size:11px">No namespaces yet</div>'; return; }
+        el.innerHTML = d.namespaces.map(n => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bord)">
+        <div><div class="mono">${esc(n.namespace)}</div><div style="font-size:10px;color:var(--muted)">${n.keys} keys &middot; ${fmtB(n.bytes)}</div></div>
+        <button class="btn-ghost btn-sm" data-action="view-ns" data-appid="${esc(appId)}" data-ns="${esc(n.namespace)}">Browse</button>
+      </div>`).join('');
+      } catch (e) { el.innerHTML = `<div style="color:var(--red);font-size:11px">${esc(e.message)}</div>`; }
+    }
+
+    $('kv-ns-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (btn && btn.dataset.action === 'view-ns') viewNS(btn.dataset.appid, btn.dataset.ns);
+    });
+
+    async function viewNS(appId, ns) {
+      const appKey = await getAppKey(appId);
+      openPanel('KV: ' + ns);
+      const body = $('panel-body');
+      body.innerHTML = '<div class="empty">Loading…</div>';
+      try {
+        const d = await api('/api/kv/' + encodeURIComponent(ns) + '?limit=100', { headers: { 'Authorization': 'Bearer ' + appKey } });
+        body.innerHTML = `
+      <div style="margin-bottom:12px;font-size:14px;font-weight:800">Namespace: ${esc(ns)}</div>
+      <div class="card" style="padding:0"><table><thead><tr><th>Key</th><th>Size</th><th>Expires</th><th>Updated</th><th></th></tr></thead>
+      <tbody>${(d.keys || []).length ? (d.keys || []).map(k => `<tr>
+        <td class="mono">${esc(k.kv_key)}</td>
+        <td class="mono">${fmtB(k.size_bytes)}</td>
+        <td class="mono" style="color:${k.expires_at && k.expires_at < Date.now() ? 'var(--red)' : 'var(--sub)'}">${k.expires_at ? rt(k.expires_at) : 'No TTL'}</td>
+        <td class="mono" style="color:var(--sub)">${rt(k.updated_at)}</td>
+        <td style="display:flex;gap:4px">
+          <button class="btn-ghost btn-sm" data-action="view-kv" data-appid="${esc(appId)}" data-ns="${esc(ns)}" data-key="${esc(k.kv_key)}">View</button>
+          <button class="btn-danger btn-sm" data-action="del-kv"  data-appid="${esc(appId)}" data-ns="${esc(ns)}" data-key="${esc(k.kv_key)}">&#10005;</button>
+        </td></tr>`).join('') : '<tr><td colspan="5" class="empty">No keys</td></tr>'}
+      </tbody></table></div>`;
+      } catch (e) { body.innerHTML = `<div class="empty">Error: ${esc(e.message)}</div>`; }
+    }
+
+    $('panel-body').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const { action, appid, ns, key } = btn.dataset;
+      if (action === 'view-kv') viewKV(appid, ns, key);
+      if (action === 'del-kv') delKV(appid, ns, key, btn);
+    }, true);
+
+    $('btn-kv-set').addEventListener('click', async () => {
+      const appId = $('kv-app').value;
+      if (!appId) return toast('Select an app', 'warn');
+      const ns = $('kv-ns').value.trim() || 'default';
+      const key = $('kv-key').value.trim();
+      if (!key) return toast('Key is required', 'err');
+      const ttl = parseInt($('kv-ttl').value) || null;
+      let value;
+      try { value = JSON.parse($('kv-val').value); } catch (e) { value = $('kv-val').value; }
+      const appKey = await getAppKey(appId);
+      try {
+        await api('/api/kv/' + encodeURIComponent(ns) + '/' + encodeURIComponent(key), { method: 'PUT', body: JSON.stringify({ value, ttl }), headers: { 'Authorization': 'Bearer ' + appKey } });
+        ['kv-key', 'kv-val', 'kv-ttl'].forEach(id => $(id).value = '');
+        loadKVNs(); toast('KV set');
+      } catch (e) { toast(e.message + (e.detail ? ': ' + JSON.stringify(e.detail) : ''), 'err'); }
+    });
+
+    async function viewKV(appId, ns, key) {
+      const appKey = await getAppKey(appId);
+      try {
+        const d = await api('/api/kv/' + encodeURIComponent(ns) + '/' + encodeURIComponent(key), { headers: { 'Authorization': 'Bearer ' + appKey } });
+        $('m-prev-title').textContent = 'KV: ' + ns + ' / ' + key;
+        $('m-prev-body').innerHTML = `<pre class="code">${esc(JSON.stringify(d.value, null, 2))}</pre>`;
+        $('m-prev-dl').onclick = () => { };
+        openModal('m-prev');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    async function delKV(appId, ns, key, btn) {
+      if (!c2(btn, '✕')) return;
+      const appKey = await getAppKey(appId);
+      try {
+        await api('/api/kv/' + encodeURIComponent(ns) + '/' + encodeURIComponent(key), { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + appKey } });
+        viewNS(appId, ns); toast('Key deleted');
+      } catch (e) { toast(e.message, 'err'); delete btn.dataset.confirmed; btn.textContent = '✕'; }
+    }
+
+    // ── Query Engine ──────────────────────────────────────────────────────────────
+    $('qe-app').addEventListener('change', loadQCols);
+
+    async function loadQCols() {
+      const appId = $('qe-app').value;
+      const sel = $('qe-coll');
+      sel.innerHTML = '<option value="">All / raw SQL</option>';
+      if (!appId) return;
+      try {
+        const d = await api('/api/admin/apps/' + appId + '/dashboard');
+        (d.collections || []).forEach(c => { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name; sel.appendChild(o); });
+      } catch (e) { }
+    }
+
+    async function runQuery(exportFmt) {
+      const appId = $('qe-app').value;
+      if (!appId) return toast('Select an application', 'warn');
+      const coll = $('qe-coll').value;
+      const sql = $('qe-sql').value.trim();
+      const filt = $('qe-filter').value.trim();
+      const body = { app_id: appId, limit: parseInt($('qe-limit').value) || 50, sort_by: $('qe-sort').value, sort_dir: $('qe-dir').value };
+      if (sql) body.sql = sql;
+      if (coll) body.collection = coll;
+      if (filt) { try { body.filter = JSON.parse(filt); } catch (e) { return toast('Filter must be valid JSON', 'err'); } }
+      if (exportFmt) body.export = exportFmt;
+      S.lastQBody = { ...body };
+
+      const el = $('qe-result');
+      if (exportFmt) {
+        const res = await fetch('/api/admin/query', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.token }, body: JSON.stringify(body) });
+        if (!res.ok) { toast('Export failed', 'err'); return; }
+        const blob = await res.blob();
+        const ext = exportFmt === 'csv' ? 'csv' : exportFmt === 'jsonl' ? 'jsonl' : 'json';
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'export.' + ext; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      el.innerHTML = '<div class="empty">Running…</div>';
+      try {
+        const d = await api('/api/admin/query', { method: 'POST', body: JSON.stringify(body) });
+        if (!d.rows?.length) { el.innerHTML = '<div class="card empty">No results</div>'; return; }
+        const cols = Object.keys(d.rows[0]);
+        el.innerHTML = `<div class="qr"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${cols.map(c => `<td class="mono" style="font-size:10px">${esc(String(r[c] ?? 'NULL'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="font-size:10px;color:var(--muted);margin-top:6px">${d.total || d.rows.length} rows</div>`;
+      } catch (e) { el.innerHTML = `<div class="card" style="padding:12px;border-color:var(--red)"><div style="color:var(--red)">Error: ${esc(e.message)}</div>${e.detail ? `<pre class="code" style="margin-top:8px;font-size:10px">${esc(JSON.stringify(e.detail, null, 2))}</pre>` : ''}</div>`; }
+    }
+
+    $('btn-qe-run').addEventListener('click', () => runQuery());
+    $('btn-qe-json').addEventListener('click', () => runQuery('json'));
+    $('btn-qe-csv').addEventListener('click', () => runQuery('csv'));
+    $('btn-qe-jsonl').addEventListener('click', () => runQuery('jsonl'));
+
+    // ── SQL Terminal ──────────────────────────────────────────────────────────────
+    $('sql-in').addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runSQL(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); if (S.termIdx < S.termHist.length - 1) $('sql-in').value = S.termHist[++S.termIdx]; }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (S.termIdx > 0) $('sql-in').value = S.termHist[--S.termIdx]; else { S.termIdx = -1; $('sql-in').value = ''; } }
+    });
+
+    async function runSQL() {
+      const sql = $('sql-in').value.trim();
+      if (!sql) return;
+      S.termHist = [sql, ...S.termHist.filter(h => h !== sql)].slice(0, 50);
+      try { localStorage.setItem('dp_th', JSON.stringify(S.termHist)); } catch (e) { }
+      S.termIdx = -1;
+      const out = $('sql-out');
+      out.innerHTML = '<div class="empty">Executing…</div>';
+      S.sqlRows = null; S.sqlCols = null;
+      try {
+        const d = await api('/api/admin/sql', { method: 'POST', body: JSON.stringify({ sql }) });
+        if (!d.rows?.length) { out.innerHTML = `<div class="card" style="padding:12px;color:var(--sub);font-size:12px">OK &mdash; ${d.rows_written || 0} rows written &middot; ${d.duration_ms}ms</div>`; return; }
+        S.sqlCols = d.columns; S.sqlRows = d.rows;
+        out.innerHTML = `<div class="qr"><table><thead><tr>${d.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${d.columns.map(c => `<td class="mono" style="font-size:11px">${esc(String(r[c] ?? 'NULL'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="font-size:10px;color:var(--muted);margin-top:6px">${d.rows_read} rows &middot; ${d.duration_ms}ms</div>`;
+      } catch (e) { out.innerHTML = `<div class="card" style="padding:12px;border-color:var(--red)"><div style="color:var(--red)">Error: ${esc(e.message)}</div>${e.detail ? `<pre class="code" style="margin-top:8px;font-size:10px">${esc(JSON.stringify(e.detail, null, 2))}</pre>` : ''}</div>`; }
+    }
+
+    function exportSQL(fmt) {
+      if (!S.sqlRows) return;
+      let content, ext, mime;
+      if (fmt === 'csv') {
+        content = [S.sqlCols.join(','), ...S.sqlRows.map(r => S.sqlCols.map(c => { const v = String(r[c] ?? ''); return v.includes(',') || v.includes('"') ? `"${v.replace(/"/g, '""')}"` : v; }).join(','))].join('\n');
+        ext = 'csv'; mime = 'text/csv';
+      } else {
+        content = JSON.stringify(S.sqlRows, null, 2); ext = 'json'; mime = 'application/json';
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'query.' + ext; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    $('btn-sql-run').addEventListener('click', runSQL);
+    $('btn-sql-csv').addEventListener('click', () => exportSQL('csv'));
+    $('btn-sql-json').addEventListener('click', () => exportSQL('json'));
+
+    // ── Bots ─────────────────────────────────────────────────────────────────────
+    async function loadBots() {
+      const d = await api('/api/admin/bots').catch(() => ({ bots: [] }));
+      const tb = $('bot-tbody');
+      if (!d.bots?.length) { tb.innerHTML = '<tr><td colspan="6" class="empty">No bots. Add one to start.</td></tr>'; return; }
+      tb.innerHTML = d.bots.map(b => `<tr>
+    <td><div style="font-weight:600">${esc(b.username || b.id)}</div><div style="font-size:10px;color:var(--sub)">${esc(b.display_name || '')}</div></td>
+    <td><span class="badge ${b.status === 'active' ? 'ba' : b.status === 'quarantined' ? 'bw' : 'bi'}">${b.status}</span></td>
+    <td class="mono" style="color:var(--sub)">${b.cooldown_until > Date.now() ? rt(b.cooldown_until) : '&mdash;'}</td>
+    <td class="mono" style="color:var(--sub)">${b.last_used ? rt(b.last_used) : 'Never'}</td>
+    <td class="mono" style="color:var(--sub)">${rt(b.created_at)}</td>
+    <td><button class="btn-danger btn-sm" data-action="del-bot" data-botid="${esc(b.id)}">Remove</button></td></tr>`).join('');
+    }
+
+    $('bot-tbody').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'del-bot') {
+        if (!c2(btn, 'Remove')) return;
+        try { await api('/api/admin/bots/' + btn.dataset.botid, { method: 'DELETE' }); loadBots(); toast('Bot removed'); }
+        catch (e) { toast(e.message, 'err'); delete btn.dataset.confirmed; btn.textContent = 'Remove'; }
+      }
+    });
+
+    function openBotModal() { ['m-bot-tok', 'm-bot-usr'].forEach(id => $(id).value = ''); openModal('m-bot'); }
+    async function addBot() {
+      const token = $('m-bot-tok').value.trim();
+      const usr = $('m-bot-usr').value.trim();
+      if (!token) return toast('Token is required', 'err');
+      try { await api('/api/admin/bots', { method: 'POST', body: JSON.stringify({ token, username: usr, display_name: usr || 'Bot' }) }); closeModal('m-bot'); loadBots(); toast('Bot added'); }
+      catch (e) { toast(e.message + (e.detail ? ': ' + JSON.stringify(e.detail) : ''), 'err'); }
+    }
+
+    $('btn-new-bot').addEventListener('click', openBotModal);
+    $('btn-add-bot').addEventListener('click', openBotModal);
+    $('m-bot-save').addEventListener('click', addBot);
+    $('m-bot-cancel').addEventListener('click', () => closeModal('m-bot'));
+
+    // ── Channels ──────────────────────────────────────────────────────────────────
+    async function loadChannels() {
+      const d = await api('/api/admin/channels').catch(() => ({ channels: [] }));
+      const el = $('chan-list');
+      if (!d.channels?.length) { el.innerHTML = '<div style="color:var(--sub);font-size:11px">No channels. Add a &ldquo;default&rdquo; channel to get started.</div>'; return; }
+      el.innerHTML = d.channels.map(c => `
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bord)">
+      <div style="width:68px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">${esc(c.type)}</div>
+      <div class="mono" style="flex:1">${esc(c.channel_id)}</div>
+      <button class="btn-danger btn-sm" data-action="del-chan" data-type="${esc(c.type)}">&#10005;</button>
+    </div>`).join('');
+    }
+
+    $('chan-list').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn || btn.dataset.action !== 'del-chan') return;
+      if (!c2(btn, '✕')) return;
+      try { await api('/api/admin/channels/' + encodeURIComponent(btn.dataset.type), { method: 'DELETE' }); loadChannels(); toast('Channel removed'); }
+      catch (e) { toast(e.message, 'err'); delete btn.dataset.confirmed; btn.innerHTML = '&#10005;'; }
+    });
+
+    function openChanModal() { ['m-chan-type', 'm-chan-id'].forEach(id => $(id).value = ''); openModal('m-chan'); }
+    async function addChannel() {
+      const type = $('m-chan-type').value.trim();
+      const id = $('m-chan-id').value.trim();
+      if (!type || !id) return toast('Both fields required', 'err');
+      try { await api('/api/admin/channels', { method: 'POST', body: JSON.stringify({ type, channel_id: id }) }); closeModal('m-chan'); loadChannels(); toast('Channel saved'); }
+      catch (e) { toast(e.message + (e.detail ? ': ' + JSON.stringify(e.detail) : ''), 'err'); }
+    }
+
+    $('btn-new-chan').addEventListener('click', openChanModal);
+    $('btn-add-chan').addEventListener('click', openChanModal);
+    $('m-chan-save').addEventListener('click', addChannel);
+    $('m-chan-cancel').addEventListener('click', () => closeModal('m-chan'));
+
+    // ── API Keys ──────────────────────────────────────────────────────────────────
+    async function loadKeys() {
+      const d = await api('/api/admin/keys').catch(() => ({ keys: [] }));
+      const tb = $('key-tbody');
+      if (!d.keys?.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">No API keys</td></tr>'; return; }
+      tb.innerHTML = d.keys.map(k => `<tr>
+    <td class="mono">${esc(k.key_prefix)}&hellip;</td>
+    <td class="mono" style="color:var(--sub)">${esc(k.app_id || '—')}</td>
+    <td style="color:var(--sub)">${esc(k.label || '—')}</td>
+    <td class="mono" style="color:var(--sub)">${rt(k.created_at)}</td>
+    <td class="mono" style="color:var(--sub)">${k.last_used ? rt(k.last_used) : 'Never'}</td>
+    <td><span class="badge ${k.is_active ? 'ba' : 'bi'}">${k.is_active ? 'Active' : 'Revoked'}</span></td>
+    <td style="display:flex;gap:4px">
+      ${k.key_raw_enc ? `<button class="btn-ghost btn-sm" data-action="reveal-key" data-keyid="${esc(k.id)}" data-appid="${esc(k.app_id)}">Show</button>` : ''}
+      <button class="btn-danger btn-sm" data-action="del-key" data-keyid="${esc(k.id)}">Revoke</button>
+    </td></tr>`).join('');
+    }
+
+    $('key-tbody').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const { action, keyid, appid } = btn.dataset;
+      if (action === 'del-key') {
+        if (!c2(btn, 'Revoke')) return;
+        try { await api('/api/admin/keys/' + keyid, { method: 'DELETE' }); loadKeys(); toast('Key revoked'); }
+        catch (e) { toast(e.message, 'err'); delete btn.dataset.confirmed; btn.textContent = 'Revoke'; }
+      }
+      if (action === 'reveal-key') {
+        try {
+          const d = await api('/api/admin/keys/reveal', { method: 'POST', body: JSON.stringify({ id: keyid }) });
+          if (d.key) {
+            if (appid) localStorage.setItem('dp_key_' + appid, d.key);
+            alert("API Key: " + d.key + "\n(This key has been automatically cached for the dashboard)");
+          }
+        } catch (e) { toast(e.message, 'err'); }
+      }
+    });
+
+    $('btn-new-key').addEventListener('click', () => {
+      $('m-key-reveal').style.display = 'none';
+      $('m-key-gen').style.display = '';
+      $('m-key-lbl').value = '';
+      openModal('m-key');
+    });
+
+    async function genKey() {
+      const app_id = $('m-key-app').value;
+      const label = $('m-key-lbl').value.trim();
+      if (!app_id) return toast('Select an application', 'err');
+      try {
+        const d = await api('/api/admin/keys/generate', { method: 'POST', body: JSON.stringify({ app_id, label }) });
+        $('m-key-val').textContent = d.key;
+        $('m-key-reveal').style.display = 'block';
+        $('m-key-gen').style.display = 'none';
+        S._keyCache[app_id] = d.key;
+        loadKeys();
+      } catch (e) { toast(e.message + (e.detail ? ': ' + JSON.stringify(e.detail) : ''), 'err'); }
+    }
+
+    $('m-key-gen').addEventListener('click', genKey);
+    $('m-key-copy').addEventListener('click', () => { navigator.clipboard.writeText($('m-key-val').textContent).then(() => toast('Key copied!')); });
+    $('m-key-close').addEventListener('click', () => closeModal('m-key'));
+
+    // ── Audit ─────────────────────────────────────────────────────────────────────
+    async function loadAudit() {
+      const app = $('audit-app').value;
+      const d = await api('/api/admin/audit' + (app ? '?app=' + app : '')).catch(() => ({ logs: [] }));
+      const tb = $('audit-tbody');
+      if (!d.logs?.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No logs</td></tr>'; return; }
+      tb.innerHTML = d.logs.map(l => `<tr>
+    <td><span class="badge ba" style="font-size:9px">${esc(l.action)}</span></td>
+    <td class="mono" style="color:var(--sub)">${esc(l.resource_id || '—')}</td>
+    <td class="mono" style="color:var(--sub)">${esc(l.app_id || '—')}</td>
+    <td class="mono" style="color:var(--sub)">${rt(l.created_at)}</td>
+    <td class="mono" style="font-size:10px;color:var(--muted);max-width:250px;overflow:hidden;text-overflow:ellipsis">${esc(l.meta || '')}</td></tr>`).join('');
+    }
+
+    $('audit-app').addEventListener('change', loadAudit);
+    $('btn-audit-refresh').addEventListener('click', loadAudit);
+
+    // ── Trash ─────────────────────────────────────────────────────────────────────
+    async function loadTrash() {
+      const tb = $('trash-tbody');
+      tb.innerHTML = '<tr><td colspan="5" class="empty">Loading…</td></tr>';
+      try {
+        const d = await api('/api/admin/system/trash');
+        const items = d.items || [];
+        if (!items.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">Trash is empty</td></tr>'; return; }
+        tb.innerHTML = items.map(i => `<tr>
+          <td class="mono">${esc(i.name || i.id)}</td>
+          <td><span class="badge bi">${esc(i.type)}</span></td>
+          <td class="mono">${fmtB(i.size_bytes)}</td>
+          <td class="mono" style="color:var(--sub)">${rt(i.deleted_at)}</td>
+          <td></td></tr>`).join('');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    $('btn-trash-empty').addEventListener('click', async e => {
+      if (!c2(e.target, 'Empty')) return;
+      try {
+        const d = await api('/api/admin/system/trash', { method: 'POST', body: JSON.stringify({ action: 'empty' }) });
+        toast(`Purged ${d.purged} items`);
+        loadTrash();
+      } catch (e) { toast(e.message, 'err'); }
+    });
+
+    // ── Recovery ──────────────────────────────────────────────────────────────────
+    $('btn-recovery-open').addEventListener('click', async () => {
+      const d = await api('/api/admin/system/recovery');
+      $('recovery-setup').style.display = d.is_set ? 'none' : 'block';
+      $('recovery-display').style.display = 'none';
+      $('recovery-status').style.display = d.is_set ? 'block' : 'none';
+      openModal('m-recovery');
+    });
+
+    $('btn-gen-phrase').addEventListener('click', async () => {
+      const d = await api('/api/admin/system/recovery/generate', { method: 'POST' });
+      $('phrase-val').textContent = d.phrase;
+      $('recovery-setup').style.display = 'none';
+      $('recovery-display').style.display = 'block';
+    });
+
+    $('btn-confirm-phrase').addEventListener('click', async () => {
+      const phrase = $('phrase-val').textContent;
+      const hash = await sha256(phrase);
+      await api('/api/admin/system/recovery/set', { method: 'POST', body: JSON.stringify({ hash }) });
+      $('recovery-display').style.display = 'none';
+      $('recovery-status').style.display = 'block';
+      toast('Recovery phrase set');
+    });
+
+    $('m-recovery-close').addEventListener('click', () => closeModal('m-recovery'));
+
+    // ── Preview modal close ───────────────────────────────────────────────────────
+    $('m-prev-close').addEventListener('click', () => closeModal('m-prev'));
+    $('m-prev-cancel').addEventListener('click', () => closeModal('m-prev'));
+  </script>
+</body>
+
+</html>
